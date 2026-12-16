@@ -8,7 +8,7 @@ Built with Vue 3, pdf.js (rendering) and pdf-lib (writing).
 
 ## Features
 
-- Draw and keep up to 5 signatures (black or dark-blue ink). They're stored in the browser's IndexedDB, and the app asks the browser to keep that storage rather than clear it when space runs low.
+- Draw and keep up to 5 signatures (black or dark-blue ink). They're stored in the browser's IndexedDB, and the app asks the browser to keep that storage rather than clear it when space runs low. If the browser says no, the signature list shows a warning.
 - Open a PDF with the file picker or by dropping it on the window.
 - Pick a signature, then click or tap on a page to place it. Drag to move, pull a corner to resize (the aspect ratio is kept), and duplicate or delete it. Undo/redo with Ctrl/⌘ Z and Ctrl/⌘ ⇧ Z.
 - Keyboard: Tab to a placed signature, arrows move it 1 pt (Shift: 10 pt), Delete removes it, Ctrl/⌘ D duplicates it.

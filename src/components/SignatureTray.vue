@@ -84,6 +84,10 @@ async function move(id: string, delta: -1 | 1) {
       You can keep up to {{ MAX_SIGNATURES }} signatures. Delete one to add another.
     </p>
     <p v-if="sigs.persistError" class="tray-note warn" role="alert">{{ sigs.persistError }}</p>
+    <p v-else-if="sigs.storageAtRisk && sigs.list.length" class="tray-note caution" data-testid="storage-at-risk">
+      Your browser hasn't agreed to keep these signatures. It may delete them if space runs low or you don't
+      visit for a while. Installing Cachet as an app makes it more likely to keep them.
+    </p>
 
     <p v-if="sigs.loaded && !sigs.list.length" class="tray-empty">
       Draw your signature once, then place it on any page.
@@ -168,6 +172,13 @@ async function move(id: string, delta: -1 | 1) {
 }
 .tray-note.warn {
   color: var(--danger);
+}
+.tray-note.caution {
+  color: var(--text);
+  background: var(--hover);
+  border-left: 3px solid var(--border-strong);
+  border-radius: 6px;
+  padding: 8px 10px;
 }
 .tray-list {
   list-style: none;

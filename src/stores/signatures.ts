@@ -18,6 +18,8 @@ export const useSignaturesStore = defineStore('signatures', () => {
   const loaded = ref(false)
   /** Set when IndexedDB is unavailable (e.g. some private-browsing modes). */
   const persistError = ref<string | null>(null)
+  /** The browser didn't agree to keep storage, so it may clear the signatures. */
+  const storageAtRisk = ref(false)
 
   const sorted = computed(() => [...list.value].sort((a, b) => a.order - b.order))
   const canAdd = computed(() => list.value.length < MAX_SIGNATURES)
@@ -50,12 +52,16 @@ export const useSignaturesStore = defineStore('signatures', () => {
       const raw = await get<SavedSignature[]>(KEY, idb())
       list.value = Array.isArray(raw) ? raw.filter((s) => s && s.png instanceof Blob) : []
       // Users who saved signatures before we asked, or who have since installed the app.
-      if (list.value.length) void requestPersistentStorage()
+      if (list.value.length) void keepStorage()
     } catch {
       persistError.value = "Saved signatures couldn't be loaded: this browser is blocking storage."
     } finally {
       loaded.value = true
     }
+  }
+
+  async function keepStorage() {
+    storageAtRisk.value = !(await requestPersistentStorage())
   }
 
   function nextName(): string {
@@ -78,7 +84,7 @@ export const useSignaturesStore = defineStore('signatures', () => {
     }
     list.value = [...list.value, sig]
     await persist()
-    void requestPersistentStorage()
+    void keepStorage()
     return sig
   }
 
@@ -108,5 +114,5 @@ export const useSignaturesStore = defineStore('signatures', () => {
     await persist()
   }
 
-  return { list, sorted, canAdd, loaded, persistError, urlFor, load, add, rename, remove, move }
+  return { list, sorted, canAdd, loaded, persistError, storageAtRisk, urlFor, load, add, rename, remove, move }
 })
