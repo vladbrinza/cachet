@@ -1,6 +1,12 @@
-# PDF Sign
+# Cachet
 
-A small app that does one thing: open a PDF, put a hand-drawn signature anywhere on any page, and save a signed copy. Everything happens on your device. Nothing is uploaded, and there are no accounts and no tracking.
+Sign PDFs without handing them to anyone.
+
+Cachet is a small app that does one thing: open a PDF, put a hand-drawn signature anywhere on any page, and save a signed copy. Everything happens on your device. Nothing is uploaded, and there are no accounts and no tracking. It runs in the browser, installs as an app, and works offline after the first visit.
+
+Built with Vue 3, pdf.js (rendering) and pdf-lib (writing). Inside the app it is still called "PDF Sign" for now.
+
+## Features
 
 - Draw and keep up to 5 signatures (black or dark-blue ink). They're stored in the browser's IndexedDB.
 - Open a PDF with the file picker or by dropping it on the window.
@@ -91,3 +97,7 @@ When you save, each placed signature is embedded as a PNG image and drawn into t
 These are **visual signatures**: an image of your handwriting, legally a "simple electronic signature" in most places. They are **not** certificate-based digital signatures (PAdES / PKCS#7). They don't prove who signed, and they don't lock the document against later changes. If the PDF you open already carries digital signatures, the app warns you before saving, because writing a changed copy invalidates them.
 
 Password-protected PDFs can't be signed here; the app tells you so instead of opening them.
+
+## Status
+
+Work in progress. Phase 1 (web core) and phase 2 (installable offline PWA) are done. Native desktop and mobile builds are planned.
