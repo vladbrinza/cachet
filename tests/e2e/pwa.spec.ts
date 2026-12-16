@@ -6,7 +6,7 @@ test('manifest is installable and registers .pdf as a file handler', async ({ pa
   const res = await request.get(new URL(href!, page.url()).href)
   expect(res.ok()).toBe(true)
   const m = await res.json()
-  expect(m.name).toBe('PDF Sign')
+  expect(m.name).toBe('Cachet')
   expect(m.display).toBe('standalone')
   expect(m.icons.map((i: { sizes: string }) => i.sizes)).toEqual(expect.arrayContaining(['192x192', '512x512']))
   expect(m.file_handlers[0].accept['application/pdf']).toEqual(['.pdf'])

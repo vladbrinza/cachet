@@ -172,7 +172,7 @@ onBeforeUnmount(() => {
           <span class="name">{{ doc.name }}</span>
           <span class="pages" aria-live="off">{{ pageLabel }}</span>
         </template>
-        <span v-else class="brand">PDF Sign</span>
+        <span v-else class="brand">Cachet</span>
       </div>
 
       <div class="group" role="group" aria-label="Zoom">

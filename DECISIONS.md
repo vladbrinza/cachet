@@ -1,6 +1,6 @@
 # Decisions
 
-Choices made while building PDF Sign that the handoff left open, with the reason for each. Newest phase last.
+Choices made while building Cachet that the handoff left open, with the reason for each. Newest phase last.
 
 ## Phase 1: web core
 
@@ -42,7 +42,7 @@ Choices made while building PDF Sign that the handoff left open, with the reason
 
 ## Phase 2: PWA
 
-**Update strategy: prompt, not auto-reload.** `registerType: 'prompt'`. When a new version is deployed, the app shows "An update to PDF Sign is ready" with a Reload button. If signatures are placed but not saved, the message asks the user to save first. Auto-reloading could throw away someone's placements in the middle of signing.
+**Update strategy: prompt, not auto-reload.** `registerType: 'prompt'`. When a new version is deployed, the app shows "An update to Cachet is ready" with a Reload button. If signatures are placed but not saved, the message asks the user to save first. Auto-reloading could throw away someone's placements in the middle of signing.
 
 **Everything is precached** (about 5 MB, 208 files): app code, the pdf.js worker, CMaps, standard fonts, wasm decoders and ICC profiles. The app needs no network after the first visit. The e2e test `pwa.spec.ts` checks this with the network switched off.
 
@@ -53,3 +53,9 @@ Choices made while building PDF Sign that the handoff left open, with the reason
 **Icons** come from one SVG (`public/icons/icon.svg`). `scripts/make-icons.ts` renders it to PNGs with Playwright's Chromium, so no extra image tooling is needed. The maskable and Apple touch icons are full-bleed, with the artwork inside the safe zone.
 
 **Not verified automatically:** installing in Edge (it is Chromium, the same engine the tests run on), and Safari's "Add to Home Screen". These need a manual check on real devices.
+
+## Rename to Cachet
+
+**The app is called Cachet** (title, manifest, header, messages, package name). The IndexedDB store keeps its old name, `pdf-sign`. Renaming it would orphan every signature already saved in a browser, and users never see it.
+
+**Installed copies pick up the new name on their own.** The manifest `id` is `./`, unchanged, so browsers treat it as the same app and update the name with the next service-worker update.

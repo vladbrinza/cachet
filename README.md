@@ -4,7 +4,7 @@ Sign PDFs without handing them to anyone.
 
 Cachet is a small app that does one thing: open a PDF, put a hand-drawn signature anywhere on any page, and save a signed copy. Everything happens on your device. Nothing is uploaded, and there are no accounts and no tracking. It runs in the browser, installs as an app, and works offline after the first visit.
 
-Built with Vue 3, pdf.js (rendering) and pdf-lib (writing). Inside the app it is still called "PDF Sign" for now.
+Built with Vue 3, pdf.js (rendering) and pdf-lib (writing).
 
 ## Features
 
@@ -54,7 +54,7 @@ Writes the test PDFs to `tests/fixtures/` (the e2e tests also generate them on d
 npm run build
 ```
 
-Builds the static web app into `dist/`, including the service worker and manifest. Serve that folder over HTTPS from any static host. After the first visit it works fully offline. Chrome and Edge can install it as an app ("Install PDF Sign" in the address bar), and once installed it appears under "Open with…" for PDF files. On iPhone/iPad, use Safari's Share → Add to Home Screen.
+Builds the static web app into `dist/`, including the service worker and manifest. Serve that folder over HTTPS from any static host. After the first visit it works fully offline. Chrome and Edge can install it as an app ("Install Cachet" in the address bar), and once installed it appears under "Open with…" for PDF files. On iPhone/iPad, use Safari's Share → Add to Home Screen.
 
 ```bash
 npm run preview

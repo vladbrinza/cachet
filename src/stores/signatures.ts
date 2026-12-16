@@ -5,7 +5,7 @@ import { MAX_SIGNATURES, type SavedSignature } from '../types'
 
 const KEY = 'signatures.v1'
 let db: UseStore | null = null
-const idb = () => (db ??= createStore('pdf-sign', 'kv'))
+const idb = () => (db ??= createStore('pdf-sign', 'kv')) // pre-rename name; keep it, or saved signatures are lost
 
 export class SignatureLimitError extends Error {
   override name = 'UserFacingError'

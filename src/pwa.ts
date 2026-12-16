@@ -13,14 +13,14 @@ export function setupPwa(hasUnsavedWork: () => boolean) {
       notify(
         'info',
         hasUnsavedWork()
-          ? 'An update to PDF Sign is ready. Save your work, then reload to use it.'
-          : 'An update to PDF Sign is ready.',
+          ? 'An update to Cachet is ready. Save your work, then reload to use it.'
+          : 'An update to Cachet is ready.',
         0,
         { label: 'Reload', run: () => void update(true) },
       )
     },
     onOfflineReady() {
-      notify('success', 'PDF Sign is ready to work offline.')
+      notify('success', 'Cachet is ready to work offline.')
     },
     onRegisterError() {
       notify('error', "Offline mode couldn't be set up in this browser. The app still works while online.")

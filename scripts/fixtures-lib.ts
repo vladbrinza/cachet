@@ -60,8 +60,8 @@ function decorate(page: PDFPage, font: PDFFont, label: string) {
 
 async function base(): Promise<[PDFDocument, PDFFont]> {
   const doc = await PDFDocument.create()
-  doc.setTitle('PDF Sign test fixture')
-  doc.setProducer('pdf-sign fixtures')
+  doc.setTitle('Cachet test fixture')
+  doc.setProducer('cachet fixtures')
   doc.setCreationDate(new Date(Date.UTC(2026, 0, 1)))
   doc.setModificationDate(new Date(Date.UTC(2026, 0, 1)))
   return [doc, await doc.embedFont(StandardFonts.Helvetica)]

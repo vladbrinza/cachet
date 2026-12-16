@@ -12,8 +12,8 @@ export default defineConfig({
       includeAssets: ['icons/*.png', 'icons/*.svg'],
       manifest: {
         id: './',
-        name: 'PDF Sign',
-        short_name: 'PDF Sign',
+        name: 'Cachet',
+        short_name: 'Cachet',
         description: 'Sign PDFs with your handwritten signature. Works offline; files never leave your device.',
         start_url: './',
         scope: './',
@@ -25,7 +25,7 @@ export default defineConfig({
           { src: 'icons/icon-512.png', sizes: '512x512', type: 'image/png' },
           { src: 'icons/maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
         ],
-        // "Open with… PDF Sign" for installed PWAs in Chromium desktop browsers.
+        // "Open with… Cachet" for installed PWAs in Chromium desktop browsers.
         file_handlers: [{ action: './', accept: { 'application/pdf': ['.pdf'] } }],
         launch_handler: { client_mode: ['focus-existing', 'auto'] },
       },
