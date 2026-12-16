@@ -2,6 +2,7 @@ import { defineStore } from 'pinia'
 import { computed, ref } from 'vue'
 import { createStore, get, set, type UseStore } from 'idb-keyval'
 import { MAX_SIGNATURES, type SavedSignature } from '../types'
+import { requestPersistentStorage } from '../utils/persistStorage'
 
 const KEY = 'signatures.v1'
 let db: UseStore | null = null
@@ -48,6 +49,8 @@ export const useSignaturesStore = defineStore('signatures', () => {
     try {
       const raw = await get<SavedSignature[]>(KEY, idb())
       list.value = Array.isArray(raw) ? raw.filter((s) => s && s.png instanceof Blob) : []
+      // Users who saved signatures before we asked, or who have since installed the app.
+      if (list.value.length) void requestPersistentStorage()
     } catch {
       persistError.value = "Saved signatures couldn't be loaded: this browser is blocking storage."
     } finally {
@@ -75,6 +78,7 @@ export const useSignaturesStore = defineStore('signatures', () => {
     }
     list.value = [...list.value, sig]
     await persist()
+    void requestPersistentStorage()
     return sig
   }
 

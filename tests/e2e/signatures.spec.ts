@@ -35,6 +35,27 @@ test('library: limit of 5, persistence, rename, reorder, delete', async ({ page 
   await expect(names).toHaveText(['Initials', 'Signature 1', 'Signature 3', 'Signature 4'])
 })
 
+test('saving a signature asks for persistent storage', async ({ page }) => {
+  await page.addInitScript(() => {
+    const w = window as unknown as { persistCalls: number }
+    w.persistCalls = 0
+    navigator.storage.persisted = async () => false
+    navigator.storage.persist = async () => (w.persistCalls++, true)
+  })
+  const calls = () => page.evaluate(() => (window as unknown as { persistCalls: number }).persistCalls)
+  await page.goto('/')
+  await expect(page.getByRole('heading', { name: /Signatures 0\/5/ })).toBeVisible()
+  expect(await calls()).toBe(0) // nothing to keep yet
+
+  await drawSignature(page)
+  await expect.poll(calls).toBe(1)
+
+  // Asked again on load, since the browser may decide differently now.
+  await page.reload()
+  await expect(page.getByRole('heading', { name: /Signatures 1\/5/ })).toBeVisible()
+  await expect.poll(calls).toBe(1)
+})
+
 test('signature pad: colour choice, clear and cancel', async ({ page }) => {
   await page.goto('/')
   await page.getByRole('button', { name: 'New', exact: true }).click()

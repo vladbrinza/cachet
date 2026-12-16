@@ -67,3 +67,7 @@ Choices made while building Cachet that the handoff left open, with the reason f
 **Served from a sub-path** (`/cachet/`). The relative `base: './'` and the manifest's `./` scope and start URL already work there, so nothing in the build changed.
 
 **Pages sends a 10-minute cache header on every file.** That doesn't delay updates: browsers check `sw.js` for a new version without the HTTP cache, and the update prompt follows as before. Pages can't set custom headers, and the app needs none.
+
+## Signature storage
+
+**Ask for persistent storage.** Signatures live in IndexedDB, which browsers treat as best-effort: they may clear it when the disk runs low, and Safari clears it after about 7 days without a visit in a normal tab. `navigator.storage.persist()` asks the browser to keep it. We ask after a signature is saved, and on startup when signatures already exist (they may have been saved before we asked, or the app has since been installed, which makes browsers more willing). We never ask while the library is empty, because Firefox shows a prompt and there's nothing to keep yet. Chrome and Safari decide silently. If the browser refuses or lacks the API, nothing changes for the user: signatures still save as before.
