@@ -104,8 +104,6 @@ Password-protected PDFs can't be signed here; the app tells you so instead of op
 
 Work in progress. Phase 1 (web core) and phase 2 (installable offline PWA) are done. Native desktop and mobile builds are planned.
 
-## Copyright
+## License
 
-© 2026 Vlad Brinza. All rights reserved.
-
-The source is public so it can be read and reviewed. No license is granted to copy, modify or redistribute it without written permission.
+[MIT](LICENSE) © 2026 Vlad Brinza.
