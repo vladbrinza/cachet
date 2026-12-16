@@ -189,9 +189,13 @@ async function move(id: string, delta: -1 | 1) {
 }
 .sig-pick {
   display: grid;
+  /* Definite tracks, so the image's max-width/max-height: 100% resolve
+     against the box. With auto tracks a tall signature spills out. */
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
   place-items: center;
   width: 100%;
   height: 72px;
+  overflow: hidden;
   padding: 8px 12px;
   border: none;
   background: #fff;
