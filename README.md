@@ -102,7 +102,7 @@ Password-protected PDFs can't be signed here; the app tells you so instead of op
 
 ## Status
 
-Work in progress. Phase 1 (web core) and phase 2 (installable offline PWA) are done. Native desktop and mobile builds are planned.
+Work in progress. Phase 1 (web core) and phase 2 (installable offline PWA) are done. On desktop, the PWA is the app: install it from the browser on Windows or macOS. Native mobile builds are planned.
 
 ## License
 

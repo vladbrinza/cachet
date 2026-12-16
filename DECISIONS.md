@@ -77,3 +77,11 @@ Choices made while building Cachet that the handoff left open, with the reason f
 ## License
 
 **MIT.** The source was public but all rights reserved, so nobody could reuse or contribute to it. MIT lets anyone use, change and redistribute it, as long as the copyright notice stays. The full text is in `LICENSE`, and `package.json` declares it.
+
+## Desktop distribution
+
+**The PWA is the desktop app; no native desktop build.** Installed from Chrome or Edge on Windows, and from Safari ("Add to Dock") or Chrome on macOS, it already works offline, opens PDFs through "Open with" (Chromium) and is more likely to keep its signatures. A Tauri desktop build would add a second app to sign, package and update for little the PWA can't do. The Tauri hooks in `platform/` and `pwa.ts` stay, since native mobile builds may still use them.
+
+**Microsoft Store through PWABuilder.** PWABuilder wraps the live Pages URL in an MSIX package that Partner Center accepts. The Store app loads the site, so pushes to `main` reach Store users through the usual update prompt; only manifest, icon or name changes need a new package. The package is tied to the URL, so moving to another domain means a new package, and signatures stay with the old origin.
+
+**Given up:** a Mac App Store listing (it doesn't accept PWAs) and a custom "Sign with Cachet" right-click item (Windows and macOS only offer that to native apps). PDFs still reach Cachet through right-click → Open with on Windows.
