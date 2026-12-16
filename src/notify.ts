@@ -1,13 +1,19 @@
 import { reactive } from 'vue'
 
-export type Notice = { id: number; kind: 'error' | 'info' | 'success'; text: string }
+export type NoticeAction = { label: string; run: () => void }
+export type Notice = { id: number; kind: 'error' | 'info' | 'success'; text: string; action?: NoticeAction }
 
 let nextId = 1
 export const notices = reactive<Notice[]>([])
 
-export function notify(kind: Notice['kind'], text: string, timeoutMs = kind === 'error' ? 0 : 4000) {
+export function notify(
+  kind: Notice['kind'],
+  text: string,
+  timeoutMs = kind === 'error' ? 0 : 4000,
+  action?: NoticeAction,
+) {
   const id = nextId++
-  notices.push({ id, kind, text })
+  notices.push({ id, kind, text, action })
   if (timeoutMs > 0) setTimeout(() => dismiss(id), timeoutMs)
   return id
 }

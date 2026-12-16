@@ -36,7 +36,7 @@ npx playwright install chromium
 npm run test:e2e
 ```
 
-Runs the end-to-end tests (Playwright) against the production build. They sign every geometry fixture and check the output pixel by pixel, cover the 300-page document, encrypted and already-signed PDFs, editing, the signature library, and the rule that no request leaves the app's origin.
+Runs the end-to-end tests (Playwright) against the production build. They sign every geometry fixture and check the output pixel by pixel. They also cover the 300-page document, encrypted and already-signed PDFs, editing, the signature library, the full flow with the network switched off, and the rule that no request leaves the app's origin.
 
 ```bash
 npm run fixtures
@@ -48,7 +48,19 @@ Writes the test PDFs to `tests/fixtures/` (the e2e tests also generate them on d
 npm run build
 ```
 
-Builds the static web app into `dist/`. Serve that folder from any static host.
+Builds the static web app into `dist/`, including the service worker and manifest. Serve that folder over HTTPS from any static host. After the first visit it works fully offline. Chrome and Edge can install it as an app ("Install PDF Sign" in the address bar), and once installed it appears under "Open with…" for PDF files. On iPhone/iPad, use Safari's Share → Add to Home Screen.
+
+```bash
+npm run preview
+```
+
+Serves the production build locally on http://localhost:4173, the way the e2e tests see it.
+
+```bash
+npx tsx scripts/make-icons.ts
+```
+
+Regenerates the PNG icons from `public/icons/icon.svg`.
 
 ```bash
 npm run typecheck

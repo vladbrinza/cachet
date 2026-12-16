@@ -10,6 +10,11 @@ export { UserFacingError } from './types'
  */
 let current: Promise<Platform> | null = null
 
+/** True inside a native shell (Tauri desktop or mobile). */
+export function isNativeShell(): boolean {
+  return typeof window !== 'undefined' && '__TAURI_INTERNALS__' in window
+}
+
 export function getPlatform(): Promise<Platform> {
   current ??= Promise.resolve(webPlatform)
   return current

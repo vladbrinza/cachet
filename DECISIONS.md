@@ -39,3 +39,17 @@ Choices made while building PDF Sign that the handoff left open, with the reason
 **E2E pixel test.** Tests run against the production build (`vite preview`) with DPR 1 at 100 % zoom, so 1 pt = 1 canvas px. The test draws an "L"-shaped signature, places it, saves, then reopens the output in the app and compares canvases. It checks four things. Ink must be present inside the box shrunk by 2 pt. Not a single pixel may change outside the box grown by 2 pt. There must be ink in the bottom-left quadrant and none in the top-right, which catches flips and mirroring. Ink is measured as summed darkening rather than counting dark pixels: a ~1 pt line rendered under rotation is light and antialiased. Every test also fails if any request leaves the app's origin.
 
 **Known npm audit notice.** `vite-plugin-pwa` → `workbox-build` → `glob`/`minimatch` reports moderate advisories. They are build-time only, with no runtime exposure. The only "fix" npm offers is downgrading the plugin.
+
+## Phase 2: PWA
+
+**Update strategy: prompt, not auto-reload.** `registerType: 'prompt'`. When a new version is deployed, the app shows "An update to PDF Sign is ready" with a Reload button. If signatures are placed but not saved, the message asks the user to save first. Auto-reloading could throw away someone's placements in the middle of signing.
+
+**Everything is precached** (about 5 MB, 208 files): app code, the pdf.js worker, CMaps, standard fonts, wasm decoders and ICC profiles. The app needs no network after the first visit. The e2e test `pwa.spec.ts` checks this with the network switched off.
+
+**File handler.** The manifest registers `application/pdf` / `.pdf` under `file_handlers`, with `launch_handler: focus-existing`. Files come in through `window.launchQueue` in `platform/web.ts`. Only Chromium desktop browsers (Chrome, Edge) support this. Elsewhere it is ignored.
+
+**Service worker only in the web build.** `main.ts` skips registration inside a native shell (Tauri), which bundles its files anyway, and in dev mode.
+
+**Icons** come from one SVG (`public/icons/icon.svg`). `scripts/make-icons.ts` renders it to PNGs with Playwright's Chromium, so no extra image tooling is needed. The maskable and Apple touch icons are full-bleed, with the artwork inside the safe zone.
+
+**Not verified automatically:** installing in Edge (it is Chromium, the same engine the tests run on), and Safari's "Add to Home Screen". These need a manual check on real devices.

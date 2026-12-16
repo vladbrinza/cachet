@@ -15,6 +15,7 @@ import Icon from './Icon.vue'
     <div role="status" class="stack">
       <div v-for="n in notices.filter((n) => n.kind !== 'error')" :key="n.id" class="notice" :class="n.kind">
         <span>{{ n.text }}</span>
+        <button v-if="n.action" type="button" class="btn small primary" @click="n.action.run(), dismiss(n.id)">{{ n.action.label }}</button>
         <button type="button" class="icon-btn tiny" aria-label="Dismiss" @click="dismiss(n.id)"><Icon name="close" :size="15" /></button>
       </div>
     </div>
@@ -57,6 +58,7 @@ import Icon from './Icon.vue'
 }
 .notice span {
   padding-top: 3px;
+  flex: 1;
 }
 .notice.error {
   border-left-color: var(--danger);
