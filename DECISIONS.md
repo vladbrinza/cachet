@@ -1,0 +1,41 @@
+# Decisions
+
+Choices made while building PDF Sign that the handoff left open, with the reason for each. Newest phase last.
+
+## Phase 1: web core
+
+**Toolchain versions.** Vue 3.5, Vite 8, Pinia 3, pdfjs-dist 6.5, pdf-lib 1.17, Vitest 4, Playwright 1.66. TypeScript is pinned to 6.0 rather than 7: TS 7 is the native (Go) compiler, and `vue-tsc` still drives the JS compiler API.
+
+**pdf.js legacy build.** `src/pdf/render.ts` imports `pdfjs-dist/legacy/build`. The modern build targets only the newest browsers. The legacy build also runs on older iPadOS Safari and on the macOS WKWebView that Tauri uses. It costs some bundle size.
+
+**pdf.js data files are served locally.** CMaps, standard fonts, wasm decoders and ICC profiles are copied from `node_modules/pdfjs-dist` into `public/pdfjs/` by `scripts/copy-pdfjs-assets.mjs`, which runs on `postinstall`, `predev` and `prebuild`. The folder is git-ignored. Nothing is fetched from a CDN. QuickJS (used to run JavaScript inside PDFs) is left out, because we never run it.
+
+**Placement rectangle semantics.** `Placement.x/y/width/height` is the axis-aligned box in the page's PDF user space, in points: the exact area the image covers. The image is always drawn upright as the user sees it. On a page with `/Rotate 90` or `/Rotate 270`, the image's visual width therefore runs along the box's *height*. `visualSize()` in `pdf/coords.ts` converts between the two. All screen↔PDF conversion goes through pdf.js `convertToPdfPoint` / `convertToViewportPoint`. Rectangles are converted by their corners, which is exact because page rotations are multiples of 90°.
+
+**Export anchor.** pdf-lib draws an image with its bottom-left at (x, y) and rotates it counter-clockwise about that point. `exportDrawParams()` pre-rotates by the page's `/Rotate` and picks the corner of the box where the image's bottom-left lands (0°: bottom-left, 90°: bottom-right, 180°: top-right, 270°: top-left). Unit tests check all four rotations, with and without an offset CropBox, using real pdf.js viewports. They check that the image fills the box exactly and that its top-left lands at the box's top-left on screen.
+
+**Encryption check uses pdf-lib, at open time.** pdf.js can display PDFs that only have an owner password, but pdf-lib can't write them correctly. A file is refused when pdf-lib reports it as encrypted, so we never accept a file we can't save. `@cantoo/pdf-lib` could decrypt some of these. It is a dev dependency, used only to generate the encrypted fixture. It isn't used at runtime, because pdf-lib handles everything else.
+
+**"Already digitally signed" detection.** We warn if the AcroForm has `/SigFlags` bit 1, or if any field in the tree is `/FT /Sig` with a `/V` value. The warning appears when saving, and the user can continue. Saving rewrites the whole file (not an incremental update), so any existing signature becomes invalid. The warning says so.
+
+**Placed signature images belong to the document.** When a signature is first placed, its PNG bytes are copied into the document store. Deleting that signature from the library (allowed at any time) never breaks the open document or its undo history.
+
+**Undo/redo** stores snapshots of the placements array (it's small), capped at 200 steps. Quick keyboard nudges on the same item within 0.8 s merge into one step.
+
+**Placing.** Choosing a signature in the tray arms it. The next click or tap on a page places it, centred on that point, 150 pt wide (shrunk to fit small pages), and then disarms. The new placement is selected and focused, so arrow keys work straight away. Escape cancels arming. Placements are kept inside the page when dragged, resized or nudged.
+
+**Saving on the web.** In Chromium we use the File System Access save picker (`showSaveFilePicker`). Elsewhere a normal download is triggered. The picker is opened *before* the PDF is generated, because browsers only allow it right after a click. So `Platform.savePdf` takes a `produce()` callback instead of bytes. This is a small change from the interface in the handoff.
+
+**Saving without placements** is blocked, with a message. A "signed copy" with nothing on it is almost certainly a mistake.
+
+**Opening a new file with unsaved placements** asks before discarding them. On the web, closing the tab with unsaved placements triggers the browser's "leave site?" prompt.
+
+**Lazy rendering.** One `IntersectionObserver` (root = the scroll container, margin = one screen above and below) decides which pages are "near". Only near pages have a canvas. Pages that scroll away have their canvas shrunk to 0×0, removed, and `page.cleanup()` called. Canvases are capped at 16 MP each (the iOS Safari limit). While zooming, the old canvas stretches with CSS until the new render, about 140 ms after the zoom settles, is ready to swap in.
+
+**Signature capture.** Our own pointer-events canvas (`components/SignaturePad.vue`, plus `pdf/ink.ts`) rather than signature_pad. Points come from `getCoalescedEvents()` where available, and are smoothed with quadratic curves through midpoints. Pen pressure varies the width; mouse and touch use a constant width. Once a pen has been seen, touch input is ignored as palm rejection. The PNG is redrawn from the vector strokes at 3× the pad's CSS size, then trimmed with a small margin. The base stroke is 3.4 CSS px, which comes out at roughly 1.3 pt when a full-width signature is placed at 150 pt.
+
+**Dark mode** applies to the app chrome only. The page, the signature pad surface and signature thumbnails stay white, because ink is dark.
+
+**E2E pixel test.** Tests run against the production build (`vite preview`) with DPR 1 at 100 % zoom, so 1 pt = 1 canvas px. The test draws an "L"-shaped signature, places it, saves, then reopens the output in the app and compares canvases. It checks four things. Ink must be present inside the box shrunk by 2 pt. Not a single pixel may change outside the box grown by 2 pt. There must be ink in the bottom-left quadrant and none in the top-right, which catches flips and mirroring. Ink is measured as summed darkening rather than counting dark pixels: a ~1 pt line rendered under rotation is light and antialiased. Every test also fails if any request leaves the app's origin.
+
+**Known npm audit notice.** `vite-plugin-pwa` → `workbox-build` → `glob`/`minimatch` reports moderate advisories. They are build-time only, with no runtime exposure. The only "fix" npm offers is downgrading the plugin.

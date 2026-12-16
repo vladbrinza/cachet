@@ -1,0 +1,11 @@
+node_modules
+dist
+test-results
+playwright-report
+tests/fixtures/*.pdf
+*.local
+.DS_Store
+src-tauri/target
+src-tauri/gen
+public/pdfjs
+.claude/
