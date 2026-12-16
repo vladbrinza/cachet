@@ -1,10 +1,14 @@
 import { defineConfig } from 'vitest/config'
 import vue from '@vitejs/plugin-vue'
 import { VitePWA } from 'vite-plugin-pwa'
+import { fileURLToPath } from 'node:url'
+import { thirdPartyLicenses } from './scripts/licenses.ts'
 
 export default defineConfig({
   plugins: [
     vue(),
+    // Writes third-party-licenses.txt; listed before VitePWA so the file is precached.
+    thirdPartyLicenses({ root: fileURLToPath(new URL('.', import.meta.url)) }),
     VitePWA({
       // A new version waits; the app offers a reload so unsaved work is never lost.
       registerType: 'prompt',
@@ -31,8 +35,9 @@ export default defineConfig({
       },
       workbox: {
         // Precache everything, including the pdf.js worker, CMaps, standard
-        // fonts and wasm decoders, so every feature works offline.
-        globPatterns: ['**/*.{js,mjs,css,html,png,svg,ico,webmanifest,bcmap,pfb,ttf,wasm,icc}'],
+        // fonts and wasm decoders, so every feature works offline. The txt is
+        // third-party-licenses.txt, linked from the app.
+        globPatterns: ['**/*.{js,mjs,css,html,png,svg,ico,webmanifest,bcmap,pfb,ttf,wasm,icc,txt}'],
         globIgnores: ['**/LICENSE*'],
         maximumFileSizeToCacheInBytes: 4 * 1024 * 1024,
         navigateFallback: 'index.html',

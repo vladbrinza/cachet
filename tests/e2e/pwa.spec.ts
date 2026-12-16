@@ -1,3 +1,5 @@
+import { readdirSync, readFileSync } from 'node:fs'
+import { join } from 'node:path'
 import { actualSize, drawSignature, expect, fixturePath, openPdf, placeAt, saveAndRead, test } from './helpers'
 
 test('manifest is installable and registers .pdf as a file handler', async ({ page, request }) => {
@@ -38,4 +40,36 @@ test('after the first visit, everything works with the network off', async ({ pa
   await openPdf(page, fixturePath('mixed-sizes'))
   await expect(page.locator('.page[data-page-index="0"]')).toHaveAttribute('data-rendered', 'true')
   await expect(page.locator('.notice.error')).toHaveCount(0)
+
+  // The third-party licenses are precached too.
+  await page.goto('/third-party-licenses.txt')
+  await expect(page.locator('body')).toContainText('pdfjs-dist')
+})
+
+test('the open-source licenses page covers everything the app ships', async ({ page, request }) => {
+  await page.goto('/')
+  const link = page.getByRole('link', { name: 'Open-source licenses' })
+  await expect(link).toBeVisible()
+  const res = await request.get(new URL((await link.getAttribute('href'))!, page.url()).href)
+  expect(res.ok()).toBe(true)
+  expect(res.headers()['content-type']).toMatch(/^text\/plain/)
+  const text = await res.text()
+
+  // Vue's code ships from its @vue/* packages; `vue` itself only re-exports them.
+  for (const name of ['pdfjs-dist', 'pdf-lib', '@vue/runtime-dom', 'pinia', 'idb-keyval', 'workbox-window']) {
+    expect(text, name).toMatch(new RegExp(`^  ${name} `, 'm'))
+  }
+  expect(text).toContain('standard_fonts/LICENSE_FOXIT')
+  expect(text).not.toMatch(/quickjs/i)
+
+  // Every Workbox module bundled into the service worker is listed, so the
+  // fixed list in scripts/licenses.ts can't fall behind.
+  const dist = join(import.meta.dirname, '..', '..', 'dist')
+  const worker = readdirSync(dist)
+    .filter((f) => /^(sw|workbox-.*)\.js$/.test(f))
+    .map((f) => readFileSync(join(dist, f), 'utf8'))
+    .join('\n')
+  const modules = [...new Set([...worker.matchAll(/workbox:([a-z-]+):/g)].map((m) => m[1]))]
+  expect(modules.length).toBeGreaterThan(0)
+  for (const m of modules) expect(text, `workbox-${m}`).toMatch(new RegExp(`^  workbox-${m} `, 'm'))
 })

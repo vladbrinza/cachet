@@ -228,6 +228,9 @@ onBeforeUnmount(() => {
             </button>
             <p class="hint">…or drop a PDF anywhere in this window.</p>
             <p class="privacy">Everything happens on this device. Your files are never uploaded.</p>
+            <p class="legal">
+              <a href="./third-party-licenses.txt" target="_blank" rel="noopener">Open-source licenses</a>
+            </p>
           </div>
         </div>
       </main>
@@ -353,6 +356,13 @@ onBeforeUnmount(() => {
 .drop .privacy {
   margin: 18px 0 0;
   font-size: 0.78rem;
+}
+.drop .legal {
+  margin: 6px 0 0;
+  font-size: 0.78rem;
+}
+.drop .legal a {
+  color: inherit;
 }
 
 @media (max-width: 760px) {
