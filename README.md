@@ -56,6 +56,8 @@ npm run build
 
 Builds the static web app into `dist/`, including the service worker and manifest. Serve that folder over HTTPS from any static host. After the first visit it works fully offline. Chrome and Edge can install it as an app ("Install Cachet" in the address bar), and once installed it appears under "Open with…" for PDF files. On iPhone/iPad, use Safari's Share → Add to Home Screen.
 
+Every push to `main` deploys to GitHub Pages at https://vladbrinza.github.io/cachet/ (`.github/workflows/pages.yml`). The workflow runs the unit tests and the build, then publishes `dist/`.
+
 ```bash
 npm run preview
 ```

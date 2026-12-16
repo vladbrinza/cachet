@@ -59,3 +59,11 @@ Choices made while building Cachet that the handoff left open, with the reason f
 **The app is called Cachet** (title, manifest, header, messages, package name). The IndexedDB store keeps its old name, `pdf-sign`. Renaming it would orphan every signature already saved in a browser, and users never see it.
 
 **Installed copies pick up the new name on their own.** The manifest `id` is `./`, unchanged, so browsers treat it as the same app and update the name with the next service-worker update.
+
+## Hosting
+
+**GitHub Pages, deployed by GitHub Actions.** The app is a static build with no server code, and the repo is public, so Pages hosts it for free over HTTPS, which the service worker needs. `.github/workflows/pages.yml` runs `npm test` and `npm run build` on every push to `main`, then publishes `dist/` with `actions/deploy-pages`. The Pages source is set to "GitHub Actions", so Jekyll never runs and no `.nojekyll` file is needed. The e2e tests are not part of the deploy; they still run locally before committing.
+
+**Served from a sub-path** (`/cachet/`). The relative `base: './'` and the manifest's `./` scope and start URL already work there, so nothing in the build changed.
+
+**Pages sends a 10-minute cache header on every file.** That doesn't delay updates: browsers check `sw.js` for a new version without the HTTP cache, and the update prompt follows as before. Pages can't set custom headers, and the app needs none.
